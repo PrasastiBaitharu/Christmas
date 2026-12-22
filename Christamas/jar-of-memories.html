@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Jar of Memories</title>
+<meta name="claude:search" content="A Christmas gift page: a glass jar of glowing fireflies under falling snow. Tap a firefly, rub the frosted card to reveal a photo memory, and the firefly becomes a star. After seven memories the stars form a heart with a final message.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--jw:min(220px,58vw)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(#070b24,#16255a 60%,#2b3f7a);font-family:Fraunces,Georgia,serif;color:#fff6e9;overflow:hidden;position:relative}
+canvas#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.hill{position:fixed;left:-10%;right:-10%;bottom:-8vh;height:22vh;border-radius:50% 50% 0 0;background:radial-gradient(ellipse at 50% 0,#f4f9ff,#c5d8f2 70%)}
+header{position:relative;text-align:center;z-index:2}
+.garland{display:flex;justify-content:space-around;padding:0 4px;border-top:2px solid #3b4a2f;margin-top:6px}
+.bulb{width:12px;height:18px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;margin-top:-2px;background:var(--c);box-shadow:0 0 12px 3px var(--c);animation:tw 2.4s ease-in-out infinite}
+.bulb:nth-child(even){margin-top:8px}
+@keyframes tw{50%{opacity:.35}}
+h1{margin:14px 0 2px;font:400 clamp(2rem,9vw,3rem) "Great Vibes",cursive}
+#count{margin:0;font-size:.95rem;opacity:.85}
+#hint{margin:6px 0 0;font-size:.9rem;opacity:.7;transition:opacity .6s}
+.jar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 7vh);transform:translateX(-50%);width:var(--jw);height:calc(var(--jw)*1.2);z-index:2;transition:opacity 1.5s}
+.jar.gone{opacity:0;pointer-events:none}
+.lid{position:absolute;left:12%;right:12%;top:-14px;height:20px;border-radius:6px;background:linear-gradient(#d33a3a,#8f1d1d);box-shadow:0 2px 8px #0008}
+.lid::after{content:"🎀";position:absolute;left:50%;top:-18px;transform:translateX(-50%);font-size:1.5rem}
+.glass{position:absolute;inset:0;border:2px solid #d8ecff88;border-radius:26px 26px 40px 40px;background:radial-gradient(ellipse at 30% 20%,#ffffff30,#ffffff08 60%),#0a123055;box-shadow:inset 0 0 30px #9fd0ff33,0 0 30px #ffd16626;overflow:hidden}
+.ff{position:absolute;left:0;top:0;width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;will-change:transform}
+.ff::after{content:"";position:absolute;left:16px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 14px 6px var(--c);animation:pulse 2s ease-in-out infinite;animation-delay:var(--d)}
+.ff:focus-visible{outline:2px solid #fff;border-radius:50%}
+@keyframes pulse{50%{opacity:.45;transform:scale(.75)}}
+.veil{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#050819b8;opacity:0;pointer-events:none;transition:opacity .4s}
+.veil.open{opacity:1;pointer-events:auto}
+.card{width:min(300px,86vw);padding:14px;border-radius:18px;background:#fff6e9;color:#2b1d1d;text-align:center;box-shadow:0 0 50px 8px var(--c);transform:scale(.08);transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.veil.open .card{transform:scale(1)}
+.photo{position:relative;width:100%;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:#27408b center/cover}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(145deg,#3b5bb5,#a53a52);font-size:3.5rem}
+.ph small{font-size:.8rem;opacity:.85;font-family:Fraunces,serif}
+#scratch{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity 1s}
+#scratch.clear{opacity:0;pointer-events:none}
+#cap{min-height:2.6em;margin:12px 4px 4px;font-size:1.1rem;opacity:0;transition:opacity 1s}
+#cap.show{opacity:1}
+.btn{margin-top:6px;border:0;border-radius:99px;padding:10px 22px;background:#b3262e;color:#fff;font:600 .95rem Fraunces,serif;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .6s}
+.btn.show{opacity:1;pointer-events:auto}
+.skip{display:block;margin:8px auto 0;background:none;border:0;color:#7a5b5b;font:.8rem Fraunces,serif;text-decoration:underline;cursor:pointer}
+#final{position:fixed;left:0;right:0;top:58%;z-index:3;text-align:center;padding:0 24px;opacity:0;transition:opacity 2s;pointer-events:none}
+#final.show{opacity:1}
+#final h2{margin:0 0 8px;font:400 clamp(2.2rem,10vw,3.4rem) "Great Vibes",cursive;color:#ffd9a0}
+#final p{margin:0 auto;max-width:32ch;line-height:1.5}
+@media(prefers-reduced-motion:reduce){.bulb,.ff::after{animation:none}.card{transition-duration:.01s}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="hill"></div>
+<header>
+<div class="garland" id="garland" aria-hidden="true"></div>
+<h1>Our Jar of Memories</h1>
+<p id="count" aria-live="polite"></p>
+<p id="hint">Tap a glowing firefly ✨</p>
+</header>
+<div class="jar" id="jar"><div class="glass" id="glass"></div><div class="lid"></div></div>
+<div id="final"><h2 id="fh"></h2><p id="fp"></p></div>
+<div class="veil" id="veil"><div class="card" id="card" role="dialog" aria-modal="true" aria-label="A memory">
+<div class="photo" id="photo"><div class="ph" id="ph"></div><canvas id="scratch"></canvas></div>
+<p id="cap"></p>
+<button class="btn" id="keep">Keep this memory ⭐</button>
+<button class="skip" id="skip">Reveal instantly</button>
+</div></div>
+<script>
+// ✏️ EDIT THESE: captions, photos (file path or data: URL), and the final message
+const memories=[
+ {caption:"The day we first met",photo:"photos/img1.jpg",emoji:"🎄"},
+ {caption:"Our first date",photo:"photos/img2.jpg",emoji:"☕"},
+ {caption:"The time we laughed until we cried",photo:"photos/img3.jpg",emoji:"😂"},
+ {caption:"My favourite photo of us",photo:"photos/img4.jpg",emoji:"📸"},
+ {caption:"The little moment I’ll never forget",photo:"photos/img5.jpg",emoji:"🕯️"},
+ {caption:"The day you made everything better",photo:"photos/img6.jpg",emoji:"🎁"},
+ {caption:"And all the memories still to come",photo:"photos/img7.jpg",emoji:"⭐"}
+];
+const finalTitle="Merry Christmas, my love";
+const finalText="Every star in this sky is a moment with you. Thank you for being my favourite gift.";
+const N=memories.length,cols=["#ffd166","#ff7b7b","#8fe3a1","#ffe8a3","#ff9ec4","#9ad7ff","#ffb96b"];
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $=id=>document.getElementById(id);
+const count=$("count");let found=0,cur=-1,done=false;
+function setCount(){count.textContent=`${found} of ${N} memories found`}
+setCount();
+// garland
+for(let i=0;i<9;i++){const b=document.createElement("i");b.className="bulb";b.style.setProperty("--c",["#ff5a5a","#ffd166","#6fe39a","#7ec8ff"][i%4]);b.style.animationDelay=(i*.3)+"s";$("garland").appendChild(b)}
+// sky: snow + stars
+const cv=$("sky"),cx=cv.getContext("2d");let W,H,dpr;
+const flakes=[];const stars=[];let heartA=0;
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+ if(!flakes.length&&!reduce)for(let i=0;i<(W<600?90:160);i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.4+Math.random()*1.1,p:Math.random()*6.28})}
+addEventListener("resize",size);size();
+function heart(t){const sc=Math.min(W*.02,H*.011);return{x:W/2+sc*16*Math.pow(Math.sin(t),3),y:H*.38-sc*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))}}
+const order=[0,3,6,2,5,1,4];
+function spark(x,y,r,c,a){const g=cx.createRadialGradient(x,y,0,x,y,r*4);g.addColorStop(0,c);g.addColorStop(1,"transparent");cx.globalAlpha=a;cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*4,0,6.29);cx.fill();cx.globalAlpha=a;cx.strokeStyle="#fff";cx.lineWidth=1.4;cx.beginPath();cx.moveTo(x-r*1.6,y);cx.lineTo(x+r*1.6,y);cx.moveTo(x,y-r*1.6);cx.lineTo(x,y+r*1.6);cx.stroke()}
+function frame(now){
+ cx.clearRect(0,0,W,H);cx.fillStyle="#fff";
+ for(const f of flakes){f.y+=f.v;f.x+=Math.sin(now/1500+f.p)*.5;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}cx.globalAlpha=.55+f.r/8;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.29);cx.fill()}
+ if(heartA>0){cx.globalAlpha=heartA*.55;cx.strokeStyle="#ffd9a0";cx.lineWidth=1.5;cx.beginPath();for(let k=0;k<=80;k++){const p=heart(k/80*6.2832);k?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y)}cx.stroke()}
+ stars.forEach((s,i)=>{const t=Math.min((now-s.t0)/1700,1),e=1-Math.pow(1-t,3);const tp=heart((order[s.i]+.5)*6.2832/N);const x=s.sx+(tp.x-s.sx)*e,y=s.sy+(tp.y-s.sy)*e-Math.sin(Math.PI*t)*70;spark(x,y,4+Math.sin(now/400+i)*1.2,s.c,.7+.3*Math.sin(now/500+i))});
+ cx.globalAlpha=1;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+// fireflies
+const glass=$("glass"),fl=[];
+function spawn(){const gw=glass.clientWidth,gh=glass.clientHeight;
+ memories.forEach((m,i)=>{const b=document.createElement("button");b.className="ff";b.style.setProperty("--c",cols[i]);b.style.setProperty("--d",(i*.3)+"s");b.setAttribute("aria-label","Memory "+(i+1));
+ const o={b,i,x:20+Math.random()*(gw-84),y:30+Math.random()*(gh-100),vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,on:true};
+ b.style.transform=`translate(${o.x}px,${o.y}px)`;b.onclick=()=>open(o);glass.appendChild(b);fl.push(o)})}
+function drift(){const gw=glass.clientWidth-44,gh=glass.clientHeight-44;
+ for(const o of fl){if(!o.on)continue;o.vx+=(Math.random()-.5)*.05;o.vy+=(Math.random()-.5)*.05;o.vx=Math.max(-.7,Math.min(.7,o.vx));o.vy=Math.max(-.7,Math.min(.7,o.vy));o.x+=o.vx;o.y+=o.vy;
+  if(o.x<4||o.x>gw-4)o.vx*=-1;if(o.y<14||o.y>gh-4)o.vy*=-1;o.x=Math.max(4,Math.min(gw-4,o.x));o.y=Math.max(14,Math.min(gh-4,o.y));o.b.style.transform=`translate(${o.x}px,${o.y}px)`}
+ if(!reduce)requestAnimationFrame(drift)}
+spawn();drift();
+// card + scratch
+const veil=$("veil"),card=$("card"),sc=$("scratch"),sx=sc.getContext("2d");
+let drawing=false,lx=0,ly=0,moves=0,revealed=false;
+function frost(){const w=sc.clientWidth,h=sc.clientHeight,r=devicePixelRatio||1;sc.width=w*r;sc.height=h*r;sx.setTransform(r,0,0,r,0,0);sx.globalCompositeOperation="source-over";
+ const g=sx.createLinearGradient(0,0,w,h);g.addColorStop(0,"#e8f3ff");g.addColorStop(1,"#a9c8f0");sx.fillStyle=g;sx.fillRect(0,0,w,h);
+ sx.fillStyle="#fff";for(let i=0;i<140;i++){sx.globalAlpha=Math.random()*.8;sx.beginPath();sx.arc(Math.random()*w,Math.random()*h,Math.random()*2.2,0,6.29);sx.fill()}
+ sx.globalAlpha=1;sx.fillStyle="#4a6a9c";sx.font="600 18px Fraunces,serif";sx.textAlign="center";sx.fillText("❄ rub to reveal ❄",w/2,h/2)}
+function open(o){if(cur>=0)return;cur=o.i;o.on=false;o.b.style.visibility="hidden";
+ const m=memories[o.i],r=o.b.getBoundingClientRect();
+ card.style.setProperty("--c",cols[o.i]);card.style.transformOrigin=`${r.left+22-(innerWidth-card.offsetWidth)/2}px ${r.top+22-(innerHeight-card.offsetHeight)/2}px`;
+ $("photo").style.backgroundImage=m.photo?`url("${m.photo}")`:"none";
+ $("ph").style.display=m.photo?"none":"flex";$("ph").innerHTML=`${m.emoji}<small>Add your photo here</small>`;
+ $("cap").textContent=m.caption;$("cap").className="";$("keep").className="btn";$("skip").style.display="";sc.className="";revealed=false;
+ veil.classList.add("open");$("hint").style.opacity=0;frost()}
+function pos(e){const r=sc.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+sc.addEventListener("pointerdown",e=>{drawing=true;sc.setPointerCapture(e.pointerId);[lx,ly]=pos(e);erase(lx,ly,lx,ly)});
+sc.addEventListener("pointermove",e=>{if(!drawing)return;const[x,y]=pos(e);erase(lx,ly,x,y);lx=x;ly=y;if(++moves%6==0)check()});
+sc.addEventListener("pointerup",()=>{drawing=false;check()});
+function erase(a,b,c,d){sx.globalCompositeOperation="destination-out";sx.lineWidth=44;sx.lineCap="round";sx.beginPath();sx.moveTo(a,b);sx.lineTo(c,d);sx.stroke()}
+function check(){if(revealed)return;const w=sc.width,h=sc.height,d=sx.getImageData(0,0,w,h).data;let t=0,n=0;for(let i=3;i<d.length;i+=4*61){n++;if(d[i]<40)t++}if(t/n>.5)reveal()}
+function reveal(){if(revealed)return;revealed=true;sc.className="clear";$("cap").className="show";$("keep").className="btn show";$("skip").style.display="none"}
+$("skip").onclick=reveal;
+$("keep").onclick=()=>{veil.classList.remove("open");
+ stars.push({sx:innerWidth/2,sy:innerHeight/2,t0:performance.now(),c:cols[cur],i:found});found++;cur=-1;setCount();
+ if(found===N)setTimeout(finale,2000)};
+function finale(){done=true;$("jar").classList.add("gone");$("hint").style.opacity=0;
+ $("fh").textContent=finalTitle;$("fp").textContent=finalText;
+ let t0=performance.now();(function f(n){heartA=Math.min((n-t0)/2500,1);if(heartA<1)requestAnimationFrame(f)})(t0);
+ setTimeout(()=>$("final").classList.add("show"),1200)}
+</script>
+</body>
+</html>
